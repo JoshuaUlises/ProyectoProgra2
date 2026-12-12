@@ -4,6 +4,12 @@
  */
 package proyectoprogra2.gui;
 
+import proyectoprogra2.Cliente;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author MiranJ2
@@ -11,14 +17,208 @@ package proyectoprogra2.gui;
 public class FrmClientes extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmClientes.class.getName());
+    private final ArrayList<Cliente> clientes = new ArrayList<>();
+    private int filaseleccionada = -1;
 
     /**
      * Creates new form FrmClientes
      */
     public FrmClientes() {
-        initComponents();
+    initComponents();
+    setLocationRelativeTo(null);
+    configurarTabla();
+    cargarTabla();
+    limpiarFormulario();
+}
+    private void configurarTabla() {
+        DefaultTableModel modelo = new DefaultTableModel(
+                new Object[]{"Identificacion", "Nombre", "Telefono"}, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+
+        tblClientes.setModel(modelo);
+        tblClientes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblClientes.setAutoCreateRowSorter(false);
     }
 
+    private void cargarTabla() {
+        DefaultTableModel modelo
+                = (DefaultTableModel) tblClientes.getModel();
+
+        modelo.setRowCount(0);
+
+        for (Cliente c : clientes) {
+            modelo.addRow(new Object[]{
+                c.getIdentificacion(),
+                c.getNombre(),
+                c.getTelefono()
+            });
+        }
+
+        filaseleccionada = -1;
+    }
+
+    private void limpiarFormulario() {
+        txtIdentificacion.setText("");
+        txtNombre.setText("");
+        txtTelefono.setText("");
+        tblClientes.clearSelection();
+        filaseleccionada = -1;
+        txtIdentificacion.requestFocus();
+    }
+
+    private boolean validarCampos() {
+
+        String identificacion = txtIdentificacion.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+
+        if (identificacion.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese la identificacion.");
+            txtIdentificacion.requestFocus();
+            return false;
+        }
+
+        if (!identificacion.matches("\\d{9,12}")) {
+            JOptionPane.showMessageDialog(this,
+                    "La identificacion debe contener entre 9 y 12 numeros.");
+            txtIdentificacion.requestFocus();
+            return false;
+        }
+
+        if (nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese el nombre del cliente.");
+            txtNombre.requestFocus();
+            return false;
+        }
+
+        if (!nombre.matches("[\\p{L} ]+")) {
+            JOptionPane.showMessageDialog(this,
+                    "El nombre solo debe contener letras.");
+            txtNombre.requestFocus();
+            return false;
+        }
+
+        if (!telefono.matches("\\d{8}")) {
+            JOptionPane.showMessageDialog(this,
+                    "El telefono debe contener 8 numeros.");
+            txtTelefono.requestFocus();
+            return false;
+        }
+
+        return true;
+    }
+
+    private Cliente obtenerDesdeControles() {
+        return new Cliente(
+                txtIdentificacion.getText().trim(),
+                txtNombre.getText().trim(),
+                txtTelefono.getText().trim()
+        );
+    }
+
+    private void guardarCliente() {
+
+        if (!validarCampos()) {
+            return;
+        }
+
+        Cliente nuevo = obtenerDesdeControles();
+
+        for (Cliente c : clientes) {
+            if (c.getIdentificacion().equals(nuevo.getIdentificacion())) {
+                JOptionPane.showMessageDialog(this,
+                        "Ya existe un cliente con esa identificacion.");
+                return;
+            }
+        }
+
+        clientes.add(nuevo);
+        cargarTabla();
+        limpiarFormulario();
+
+        JOptionPane.showMessageDialog(this, "Cliente guardado.");
+    }
+
+    private void actualizarCliente() {
+
+        if (filaseleccionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un cliente de la tabla.");
+            return;
+        }
+
+        if (!validarCampos()) {
+            return;
+        }
+
+        Cliente actual = clientes.get(filaseleccionada);
+        String nuevaId = txtIdentificacion.getText().trim();
+
+        for (Cliente otro : clientes) {
+            if (otro != actual
+                    && otro.getIdentificacion().equals(nuevaId)) {
+                JOptionPane.showMessageDialog(this,
+                        "La identificacion ya pertenece a otro cliente.");
+                return;
+            }
+        }
+
+        actual.setIdentificacion(nuevaId);
+        actual.setNombre(txtNombre.getText().trim());
+        actual.setTelefono(txtTelefono.getText().trim());
+
+        cargarTabla();
+        limpiarFormulario();
+
+        JOptionPane.showMessageDialog(this, "Cliente actualizado.");
+    }
+
+    private void eliminarCliente() {
+
+        if (filaseleccionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un cliente de la tabla.");
+            return;
+        }
+
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar el cliente seleccionado?",
+                "Confirmacion",
+                JOptionPane.YES_NO_OPTION);
+
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        clientes.remove(filaseleccionada);
+        cargarTabla();
+        limpiarFormulario();
+
+        JOptionPane.showMessageDialog(this, "Cliente eliminado.");
+    }
+
+    private void seleccionarCliente() {
+
+        int vista = tblClientes.getSelectedRow();
+
+        if (vista < 0) {
+            return;
+        }
+
+        filaseleccionada = tblClientes.convertRowIndexToModel(vista);
+
+        Cliente elegido = clientes.get(filaseleccionada);
+
+        txtIdentificacion.setText(elegido.getIdentificacion());
+        txtNombre.setText(elegido.getNombre());
+        txtTelefono.setText(elegido.getTelefono());
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -232,13 +432,13 @@ public class FrmClientes extends javax.swing.JFrame {
 
         tblClientes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Identificacion", "Nombre", "Telefono"
             }
         ));
         tblClientes.setPreferredSize(new java.awt.Dimension(250, 80));
