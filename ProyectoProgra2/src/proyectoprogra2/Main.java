@@ -4,6 +4,8 @@
  */
 package proyectoprogra2;
 
+import proyectoprogra2.gui.Login;
+
 /**
  *
  * @author Usuario
