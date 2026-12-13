@@ -2,15 +2,17 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package proyectoprogra2;
+package proyectoprogra2.gui;
+
 import javax.swing.JOptionPane;
+import proyectoprogra2.MenuPrincipal;
 
 /**
  *
  * @author Joshua
  */
 public class Login extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
 
     /**
@@ -22,18 +24,18 @@ public class Login extends javax.swing.JFrame {
         setResizable(false);
         setTitle("Login");
         getRootPane().setDefaultButton(ingresar);
-        
-        
+
+    }
+
+    private String validar(String user, String clave) {
+        if (user.equals("admin") && clave.equals("admin123")) {
+            return "ADMIN";
         }
-     private String validar(String user, String clave) {
-    if (user.equals("admin") && clave.equals("admin123")) {
-        return "ADMIN";
+        if (user.equals("operador") && clave.equals("op123")) {
+            return "OPERATIVO";
+        }
+        return null;
     }
-    if (user.equals("operador") && clave.equals("op123")) {
-        return "OPERATIVO";
-    }
-    return null;
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -149,26 +151,30 @@ public class Login extends javax.swing.JFrame {
         // TODO add your handling code here:
         String usuario = txtusuario.getText().trim();
         String clave = new String(contra.getPassword());
-        
-        if(usuario.isEmpty() || clave.isEmpty()){
+
+        if (usuario.isEmpty() || clave.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Complete todos los espacios", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        String rol = validar(usuario,clave);
-        
-        if( rol == null){
+        String rol = validar(usuario, clave);
+
+        if (rol == null) {
             JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos", "Error", JOptionPane.ERROR_MESSAGE);
             contra.setText("");
             return;
         }
-        
-        JOptionPane.showMessageDialog(this,"Bienvenido, " + usuario + " (" +  rol + ")");
-        
-           // Login correcto: abrir el menú y cerrar el login
-    MenuPrincipal menu = new MenuPrincipal(rol);
-    menu.setVisible(true);
-    this.dispose();
-        
+
+        JOptionPane.showMessageDialog(this, "Bienvenido, " + usuario + " (" + rol + ")");
+
+        // Login correcto: abrir el menú y cerrar el login
+        MenuPrincipal menu = new MenuPrincipal(rol);
+        menu.setVisible(true);
+        this.dispose();
+
+        FrmPrincipal ventanaPrincipal = new FrmPrincipal();
+        ventanaPrincipal.setLocationRelativeTo(this);
+        ventanaPrincipal.setVisible(true);
+
     }//GEN-LAST:event_ingresarActionPerformed
 
     private void contraActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_contraActionPerformed
