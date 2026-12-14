@@ -5,7 +5,8 @@
 package proyectoprogra2.gui;
 
 import javax.swing.JOptionPane;
-
+import java.sql.SQLException;
+import proyectoprogra2.dao.UsuarioDAO;
 /**
  *
  * @author Joshua
@@ -26,16 +27,19 @@ public class Login extends javax.swing.JFrame {
 
     }
 
-    private String validar(String user, String clave) {
-        if (user.equals("admin") && clave.equals("admin123")) {
-            return "ADMIN";
-        }
-        if (user.equals("operador") && clave.equals("op123")) {
-            return "OPERADOR";
-        }
-        return null;
-    }
+    private final UsuarioDAO usuarioDao = new UsuarioDAO();
 
+    private String validar(String user, String clave) {
+        try {
+            return usuarioDao.validar(user, clave);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al conectar con la base de datos: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return null;
+        }
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -166,7 +170,7 @@ public class Login extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(this, "Bienvenido, " + usuario + " (" + rol + ")");
 
         // Login correcto: abrir el menú y cerrar el login
-        FrmPrincipal ventanaPrincipal = new FrmPrincipal();
+        FrmPrincipal ventanaPrincipal = new FrmPrincipal(rol);
         ventanaPrincipal.setLocationRelativeTo(this);
         ventanaPrincipal.setVisible(true);
         this.dispose();
