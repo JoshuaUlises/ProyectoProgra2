@@ -8,42 +8,15 @@ package proyectoprogra2;
  *
  * @author Joshua
  */
-public class Cliente {
-     private String identificacion;
-    private String nombre;
-    private String telefono;
+public class Cliente extends Persona {
 
     public Cliente(String identificacion, String nombre, String telefono) {
-        this.identificacion = identificacion;
-        this.nombre = nombre;
-        this.telefono = telefono;
-    }
-    
-
-    public String getIdentificacion() {
-        return identificacion;
+        super(identificacion, nombre, telefono);
     }
 
-    public void setIdentificacion(String identificacion) {
-        this.identificacion = identificacion;
+    @Override
+    public String getRol() {
+        return "Cliente";
     }
 
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getTelefono() {
-        return telefono;
-    }
-
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
-    
-      
 }
- 

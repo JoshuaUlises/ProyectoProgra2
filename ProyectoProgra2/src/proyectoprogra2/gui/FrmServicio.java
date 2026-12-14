@@ -3,212 +3,245 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package proyectoprogra2.gui;
+
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import proyectoprogra2.Servicio;
+import java.sql.SQLException;
+import proyectoprogra2.dao.ServicioDAO;
 
 /**
  *
  * @author user
  */
 public class FrmServicio extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmServicio.class.getName());
 
     /**
      * Creates new form FrmServicio
      */
     private static final ArrayList<Servicio> listaServicios = new ArrayList<>();
+    private final ServicioDAO dao = new ServicioDAO();
     private DefaultTableModel modelo;
     private String codigoSeleccionado = null;
-    
+
     public FrmServicio() {
-    initComponents();
-    setLocationRelativeTo(null);
+        initComponents();
+        setLocationRelativeTo(null);
 
-    cmbEstado.removeAllItems();
-    cmbEstado.addItem("Activo");
-    cmbEstado.addItem("Inactivo");
+        cmbEstado.removeAllItems();
+        cmbEstado.addItem("Activo");
+        cmbEstado.addItem("Inactivo");
 
-    modificarTabla();
-    refrescarTabla();
-    limpiarCampos();
-    
-     btnModificar.addActionListener(e -> Modificar());
-    btnEliminar.addActionListener(e -> eliminar());
-    btnLimpiar.addActionListener(e -> limpiarCampos());
+        modificarTabla();
+        refrescarTabla();
+        limpiarCampos();
 
-  tblServicios.getSelectionModel().addListSelectionListener(e -> {
-    if (!e.getValueIsAdjusting()) {
-        cargarSeleccionado();
-    }
-});
-}
-private void modificarTabla() {
-    modelo = new DefaultTableModel(
-        new Object[]{
-            "Código", "Nombre", "Descripción",
-            "Precio", "Duración (min)", "Estado"
-        }, 0) {
-        @Override
-        public boolean isCellEditable(int fila, int columna) {
-            return false;
-        }
-    };
+        btnModificar.addActionListener(e -> Modificar());
+        btnEliminar.addActionListener(e -> eliminar());
+        btnLimpiar.addActionListener(e -> limpiarCampos());
 
-    tblServicios.setModel(modelo);
-    tblServicios.setSelectionMode(
-        ListSelectionModel.SINGLE_SELECTION);
-}
-private void refrescarTabla() {
-    modelo.setRowCount(0);
-
-    for (Servicio s : listaServicios) {
-        modelo.addRow(new Object[]{
-            s.getCodigo(),
-            s.getNombre(),
-            s.getDescripcion(),
-            s.getPrecio(),
-            s.getDuracionEstimada(),
-            s.isEstado() ? "Activo" : "Inactivo"
+        tblServicios.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                cargarSeleccionado();
+            }
         });
     }
-}
-private void limpiarCampos() {
-    codigoSeleccionado = null;
-    tblServicios.clearSelection();
-    txtCodigo.setEditable(true);
-    txtCodigo.setText("");
-    txtNombre.setText("");
-    txtDescripcion.setText("");
-    txtPrecio.setText("");
-    txtDuracion.setText("");
-    cmbEstado.setSelectedIndex(0);
-    txtCodigo.requestFocus();
-}
-private boolean validarCampos() {
 
-    if (txtCodigo.getText().trim().isEmpty()
-            || txtNombre.getText().trim().isEmpty()
-            || txtDescripcion.getText().trim().isEmpty()
-            || txtPrecio.getText().trim().isEmpty()
-            || txtDuracion.getText().trim().isEmpty()) {
+    private void modificarTabla() {
+        modelo = new DefaultTableModel(
+                new Object[]{
+                    "Código", "Nombre", "Descripción",
+                    "Precio", "Duración (min)", "Estado"
+                }, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
 
-        JOptionPane.showMessageDialog(this,
-                "Complete todos los campos.");
-        return false;
+        tblServicios.setModel(modelo);
+        tblServicios.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION);
     }
 
-    try {
-        double precio = Double.parseDouble(
-                txtPrecio.getText().trim());
-
-        int duracion = Integer.parseInt(
-                txtDuracion.getText().trim());
-
-        if (!Double.isFinite(precio) || precio <= 0) {
+    private void refrescarTabla() {
+        modelo.setRowCount(0);
+        listaServicios.clear();
+        try {
+            listaServicios.addAll(dao.listar());
+        } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this,
-                    "El precio debe ser mayor a cero.");
+                    "Error al cargar servicios: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+
+        for (Servicio s : listaServicios) {
+            modelo.addRow(new Object[]{
+                s.getCodigo(),
+                s.getNombre(),
+                s.getDescripcion(),
+                s.getPrecio(),
+                s.getDuracionEstimada(),
+                s.isEstado() ? "Activo" : "Inactivo"
+            });
+        }
+    }
+
+    private void limpiarCampos() {
+        codigoSeleccionado = null;
+        tblServicios.clearSelection();
+        txtCodigo.setEditable(true);
+        txtCodigo.setText("");
+        txtNombre.setText("");
+        txtDescripcion.setText("");
+        txtPrecio.setText("");
+        txtDuracion.setText("");
+        cmbEstado.setSelectedIndex(0);
+        txtCodigo.requestFocus();
+    }
+
+    private boolean validarCampos() {
+
+        if (txtCodigo.getText().trim().isEmpty()
+                || txtNombre.getText().trim().isEmpty()
+                || txtDescripcion.getText().trim().isEmpty()
+                || txtPrecio.getText().trim().isEmpty()
+                || txtDuracion.getText().trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Complete todos los campos.");
             return false;
         }
 
-        if (duracion <= 0) {
+        try {
+            double precio = Double.parseDouble(
+                    txtPrecio.getText().trim());
+
+            int duracion = Integer.parseInt(
+                    txtDuracion.getText().trim());
+
+            if (!Double.isFinite(precio) || precio <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "El precio debe ser mayor a cero.");
+                return false;
+            }
+
+            if (duracion <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "La duración debe ser mayor a cero.");
+                return false;
+            }
+
+        } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,
-                    "La duración debe ser mayor a cero.");
+                    "Ingrese un precio y una duración válidos.");
             return false;
         }
 
-    } catch (NumberFormatException e) {
-        JOptionPane.showMessageDialog(this,
-                "Ingrese un precio y una duración válidos.");
-        return false;
+        return true;
     }
 
-    return true;
-}
-private void guardarServicio() {
+    private void guardarServicio() {
 
-    if (!validarCampos()) {
-        return;
-    }
-
-    String codigo = txtCodigo.getText().trim();
-
-    for (Servicio s : listaServicios) {
-        if (s.getCodigo().equalsIgnoreCase(codigo)) {
-            JOptionPane.showMessageDialog(this,
-                    "Ya existe un servicio con ese código.");
-            txtCodigo.requestFocus();
+        if (!validarCampos()) {
             return;
         }
-    }
 
-    Servicio nuevo = new Servicio(
-            codigo,
-            txtNombre.getText().trim(),
-            txtDescripcion.getText().trim(),
-            Double.parseDouble(txtPrecio.getText().trim()),
-            Integer.parseInt(txtDuracion.getText().trim()),
-            "Activo".equals(cmbEstado.getSelectedItem())
-    );
+        String codigo = txtCodigo.getText().trim();
 
-    listaServicios.add(nuevo);
-    refrescarTabla();
-    limpiarCampos();
+        Servicio nuevo = new Servicio(
+                codigo,
+                txtNombre.getText().trim(),
+                txtDescripcion.getText().trim(),
+                Double.parseDouble(txtPrecio.getText().trim()),
+                Integer.parseInt(txtDuracion.getText().trim()),
+                "Activo".equals(cmbEstado.getSelectedItem())
+        );
 
-    JOptionPane.showMessageDialog(this,
-            "Servicio guardado correctamente.");
-}
-private void cargarSeleccionado() {
-    int fila = tblServicios.getSelectedRow();
-
-    if (fila < 0) {
-        return;
-    }
-
-    fila = tblServicios.convertRowIndexToModel(fila);
-
-    codigoSeleccionado = modelo.getValueAt(fila, 0).toString();
-
-    txtCodigo.setText(codigoSeleccionado);
-    txtCodigo.setEditable(false);
-    txtNombre.setText(modelo.getValueAt(fila, 1).toString());
-    txtDescripcion.setText(modelo.getValueAt(fila, 2).toString());
-    txtPrecio.setText(modelo.getValueAt(fila, 3).toString());
-    txtDuracion.setText(modelo.getValueAt(fila, 4).toString());
-    cmbEstado.setSelectedItem(modelo.getValueAt(fila, 5).toString());
-}
-private Servicio buscarPorCodigo(String codigo) {
-    for (Servicio s : listaServicios) {
-        if (s.getCodigo().equalsIgnoreCase(codigo)) {
-            return s;
+        try {
+            if (dao.existe(codigo)) {
+                JOptionPane.showMessageDialog(this,
+                        "Ya existe un servicio con ese código.");
+                txtCodigo.requestFocus();
+                return;
+            }
+            dao.insertar(nuevo);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al guardar: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
         }
-    }
-    return null;
-}
-private void Modificar() {
-    if (codigoSeleccionado == null) {
+
+        refrescarTabla();
+        limpiarCampos();
+
         JOptionPane.showMessageDialog(this,
-                "Seleccione un servicio de la tabla.",
-                "Aviso", JOptionPane.INFORMATION_MESSAGE);
-        return;
+                "Servicio guardado correctamente.");
     }
 
-    if (!validarCampos()) {
-        return;
+    private void cargarSeleccionado() {
+        int fila = tblServicios.getSelectedRow();
+
+        if (fila < 0) {
+            return;
+        }
+
+        fila = tblServicios.convertRowIndexToModel(fila);
+
+        codigoSeleccionado = modelo.getValueAt(fila, 0).toString();
+
+        txtCodigo.setText(codigoSeleccionado);
+        txtCodigo.setEditable(false);
+        txtNombre.setText(modelo.getValueAt(fila, 1).toString());
+        txtDescripcion.setText(modelo.getValueAt(fila, 2).toString());
+        txtPrecio.setText(modelo.getValueAt(fila, 3).toString());
+        txtDuracion.setText(modelo.getValueAt(fila, 4).toString());
+        cmbEstado.setSelectedItem(modelo.getValueAt(fila, 5).toString());
     }
 
-    Servicio s = buscarPorCodigo(codigoSeleccionado);
+    private Servicio buscarPorCodigo(String codigo) {
+        for (Servicio s : listaServicios) {
+            if (s.getCodigo().equalsIgnoreCase(codigo)) {
+                return s;
+            }
+        }
+        return null;
+    }
 
-    if (s != null) {
-        s.setNombre(txtNombre.getText().trim());
-        s.setDescripcion(txtDescripcion.getText().trim());
-        s.setPrecio(Double.parseDouble(txtPrecio.getText().trim()));
-        s.setDuracionEstimada(
-                Integer.parseInt(txtDuracion.getText().trim()));
-        s.setEstado("Activo".equals(cmbEstado.getSelectedItem()));
+    private void Modificar() {
+        if (codigoSeleccionado == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un servicio de la tabla.",
+                    "Aviso", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        if (!validarCampos()) {
+            return;
+        }
+
+        Servicio s = new Servicio(
+                codigoSeleccionado,
+                txtNombre.getText().trim(),
+                txtDescripcion.getText().trim(),
+                Double.parseDouble(txtPrecio.getText().trim()),
+                Integer.parseInt(txtDuracion.getText().trim()),
+                "Activo".equals(cmbEstado.getSelectedItem())
+        );
+
+        try {
+            dao.actualizar(s);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al modificar: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         refrescarTabla();
         limpiarCampos();
@@ -216,26 +249,43 @@ private void Modificar() {
         JOptionPane.showMessageDialog(this,
                 "Servicio modificado correctamente.");
     }
-}
-private void eliminar() {
-    if (codigoSeleccionado == null) {
-        JOptionPane.showMessageDialog(this,
-                "Seleccione un servicio de la tabla.",
-                "Aviso", JOptionPane.INFORMATION_MESSAGE);
-        return;
-    }
 
-    int respuesta = JOptionPane.showConfirmDialog(this,
-            "¿Desea eliminar este servicio?",
-            "Confirmar eliminación",
-            JOptionPane.YES_NO_OPTION);
+    private void eliminar() {
+        if (codigoSeleccionado == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un servicio de la tabla.",
+                    "Aviso", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
 
-    if (respuesta == JOptionPane.YES_OPTION) {
-        listaServicios.remove(buscarPorCodigo(codigoSeleccionado));
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Desea eliminar este servicio?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
+
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            dao.eliminar(codigoSeleccionado);
+        } catch (SQLException ex) {
+            if (ex.getErrorCode() == 547) {
+                JOptionPane.showMessageDialog(this,
+                        "No se puede eliminar: el servicio está usado en órdenes de servicio.");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Error al eliminar: " + ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+            return;
+        }
+
         refrescarTabla();
         limpiarCampos();
+        JOptionPane.showMessageDialog(this, "Servicio eliminado correctamente.");
     }
-}
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -501,7 +551,7 @@ private void eliminar() {
     }//GEN-LAST:event_txtPrecioActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-     guardarServicio();        
+        guardarServicio();
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnCerrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarActionPerformed

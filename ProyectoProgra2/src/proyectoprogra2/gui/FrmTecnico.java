@@ -11,6 +11,8 @@ import javax.swing.table.DefaultTableModel;
 import proyectoprogra2.Tecnico;
 import proyectoprogra2.Cliente;
 import proyectoprogra2.Vehiculo;
+import java.sql.SQLException;
+import proyectoprogra2.dao.TecnicoDAO;
 
 /**
  *
@@ -22,6 +24,7 @@ public class FrmTecnico extends javax.swing.JFrame {
     private static final ArrayList<Tecnico> listaTecnicos = new ArrayList<>();
     private DefaultTableModel modelo;
     private int idSeleccionado = -1;
+    private final TecnicoDAO dao = new TecnicoDAO();
 
     /**
      * Creates new form FrmTecnico
@@ -71,6 +74,14 @@ public class FrmTecnico extends javax.swing.JFrame {
     }
 
     private void refrescarTabla() {
+        try {
+            listaTecnicos.clear();
+            listaTecnicos.addAll(dao.listar());
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al cargar los técnicos: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
         modelo.setRowCount(0);
         for (Tecnico t : listaTecnicos) {
             modelo.addRow(new Object[]{
@@ -98,7 +109,7 @@ public class FrmTecnico extends javax.swing.JFrame {
     private void limpiarCampos() {
         idSeleccionado = -1;
         tblTecnicos.clearSelection();
-        txtIdTecnico.setText(String.valueOf(generarId()));
+        txtIdTecnico.setText("");
         txtIdentificacion.setText("");
         txtNombre.setText("");
         txtEspecialidad.setText("");
@@ -164,8 +175,6 @@ public class FrmTecnico extends javax.swing.JFrame {
         }
         return null;
     }
-    
-    
 
     private void guardar() {
         if (idSeleccionado != -1) {
@@ -178,14 +187,9 @@ public class FrmTecnico extends javax.swing.JFrame {
             return;
         }
         String identificacion = txtIdentificacion.getText().trim();
-        if (identificacionExiste(identificacion, -1)) {
-            JOptionPane.showMessageDialog(this, "Ya existe un técnico con esa identificación.",
-                    "Duplicado", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
 
         Tecnico t = new Tecnico(
-                Integer.parseInt(txtIdTecnico.getText()),
+                0,
                 identificacion,
                 txtNombre.getText().trim(),
                 txtEspecialidad.getText().trim(),
@@ -193,7 +197,19 @@ public class FrmTecnico extends javax.swing.JFrame {
                 txtCorreo.getText().trim(),
                 cmbEstado.getSelectedItem().toString());
 
-        listaTecnicos.add(t);
+        try {
+            if (dao.existe(identificacion, -1)) {
+                JOptionPane.showMessageDialog(this, "Ya existe un técnico con esa identificación.",
+                        "Duplicado", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            dao.insertar(t);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error al guardar: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
         refrescarTabla();
         limpiarCampos();
         JOptionPane.showMessageDialog(this, "Técnico guardado correctamente.");
@@ -209,20 +225,27 @@ public class FrmTecnico extends javax.swing.JFrame {
             return;
         }
         String identificacion = txtIdentificacion.getText().trim();
-        if (identificacionExiste(identificacion, idSeleccionado)) {
-            JOptionPane.showMessageDialog(this, "Ya existe otro técnico con esa identificación.",
-                    "Duplicado", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
 
-        Tecnico t = buscarPorId(idSeleccionado);
-        if (t != null) {
-            t.setIdentificacion(identificacion);
-            t.setNombre(txtNombre.getText().trim());
-            t.setEspecialidad(txtEspecialidad.getText().trim());
-            t.setTelefono(txtTelefono.getText().trim());
-            t.setCorreo(txtCorreo.getText().trim());
-            t.setEstado(cmbEstado.getSelectedItem().toString());
+        Tecnico t = new Tecnico(
+                idSeleccionado,
+                identificacion,
+                txtNombre.getText().trim(),
+                txtEspecialidad.getText().trim(),
+                txtTelefono.getText().trim(),
+                txtCorreo.getText().trim(),
+                cmbEstado.getSelectedItem().toString());
+
+        try {
+            if (dao.existe(identificacion, idSeleccionado)) {
+                JOptionPane.showMessageDialog(this, "Ya existe otro técnico con esa identificación.",
+                        "Duplicado", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            dao.actualizar(t);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error al actualizar: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
         }
 
         refrescarTabla();
@@ -239,11 +262,26 @@ public class FrmTecnico extends javax.swing.JFrame {
         int respuesta = JOptionPane.showConfirmDialog(this,
                 "¿Desea eliminar este técnico?", "Confirmar eliminación",
                 JOptionPane.YES_NO_OPTION);
-        if (respuesta == JOptionPane.YES_OPTION) {
-            listaTecnicos.remove(buscarPorId(idSeleccionado));
-            refrescarTabla();
-            limpiarCampos();
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
         }
+
+        try {
+            dao.eliminar(idSeleccionado);
+        } catch (SQLException ex) {
+            if (ex.getErrorCode() == 547) {
+                JOptionPane.showMessageDialog(this,
+                        "No se puede eliminar: el técnico tiene órdenes de servicio asociadas.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Error al eliminar: " + ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+            return;
+        }
+
+        refrescarTabla();
+        limpiarCampos();
+        JOptionPane.showMessageDialog(this, "Técnico eliminado correctamente.");
     }
 
     /**
@@ -378,6 +416,8 @@ public class FrmTecnico extends javax.swing.JFrame {
         btnCerrar.addActionListener(this::btnCerrarActionPerformed);
 
         cmbEstado.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { " " }));
+
+        txtIdentificacion.addActionListener(this::txtIdentificacionActionPerformed);
 
         javax.swing.GroupLayout pnlDatosLayout = new javax.swing.GroupLayout(pnlDatos);
         pnlDatos.setLayout(pnlDatosLayout);
@@ -526,6 +566,10 @@ public class FrmTecnico extends javax.swing.JFrame {
         // TODO add your handling code here:
         dispose();
     }//GEN-LAST:event_btnCerrarActionPerformed
+
+    private void txtIdentificacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtIdentificacionActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtIdentificacionActionPerformed
 
     /**
      * @param args the command line arguments

@@ -8,8 +8,7 @@ package proyectoprogra2;
  *
  * @author user
  */
-public class Servicio {
-    
+public class Servicio implements Describible {
 
     private String codigo;
     private String nombre;
@@ -71,5 +70,10 @@ public class Servicio {
 
     public void setEstado(boolean estado) {
         this.estado = estado;
+    }
+
+    @Override
+    public String getResumen() {
+        return "Servicio: " + nombre + " (" + codigo + ") - " + precio;
     }
 }

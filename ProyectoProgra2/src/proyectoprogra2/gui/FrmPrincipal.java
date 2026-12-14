@@ -38,6 +38,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnServicioP = new javax.swing.JButton();
         btnTecnico = new javax.swing.JButton();
         btnSalir = new javax.swing.JButton();
+        btnVehiculo = new javax.swing.JButton();
+        btnReportes = new javax.swing.JButton();
+        btnRepuesto = new javax.swing.JButton();
+        btnCita = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -107,31 +111,63 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnSalir.setText("Salir");
         btnSalir.addActionListener(this::btnSalirActionPerformed);
 
+        btnVehiculo.setFont(new java.awt.Font("Arial", 2, 18)); // NOI18N
+        btnVehiculo.setForeground(new java.awt.Color(255, 51, 51));
+        btnVehiculo.setText("Vehiculos");
+        btnVehiculo.addActionListener(this::btnVehiculoActionPerformed);
+
+        btnReportes.setFont(new java.awt.Font("Arial", 2, 18)); // NOI18N
+        btnReportes.setForeground(new java.awt.Color(255, 153, 0));
+        btnReportes.setText("Reportes");
+        btnReportes.addActionListener(this::btnReportesActionPerformed);
+
+        btnRepuesto.setFont(new java.awt.Font("Arial", 2, 18)); // NOI18N
+        btnRepuesto.setForeground(new java.awt.Color(153, 0, 153));
+        btnRepuesto.setText("Repuestos");
+        btnRepuesto.addActionListener(this::btnRepuestoActionPerformed);
+
+        btnCita.setFont(new java.awt.Font("Arial", 2, 18)); // NOI18N
+        btnCita.setForeground(new java.awt.Color(0, 204, 204));
+        btnCita.setText("Citas");
+        btnCita.addActionListener(this::btnCitaActionPerformed);
+
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(345, 345, 345)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnServicioP, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnTecnico, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSalir, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btnVehiculo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnClientes, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnServicioP, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnTecnico, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnSalir, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnReportes, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnRepuesto, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnCita, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(85, 85, 85)
+                .addGap(14, 14, 14)
+                .addComponent(btnVehiculo, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(43, 43, 43)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnServicioP, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(43, 43, 43)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnTecnico, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(43, 43, 43)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnReportes, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnRepuesto, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnCita, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnSalir, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(117, Short.MAX_VALUE))
+                .addContainerGap(85, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -187,6 +223,34 @@ public class FrmPrincipal extends javax.swing.JFrame {
         ventanaTecnico.setVisible(true);
     }//GEN-LAST:event_btnTecnicoActionPerformed
 
+    private void btnVehiculoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVehiculoActionPerformed
+        // TODO add your handling code here:
+        FrmVehiculo ventanaVehiculo = new FrmVehiculo();
+        ventanaVehiculo.setLocationRelativeTo(this);
+        ventanaVehiculo.setVisible(true);
+    }//GEN-LAST:event_btnVehiculoActionPerformed
+
+    private void btnReportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportesActionPerformed
+        // TODO add your handling code here:
+        FrmReportes ventanaReportes = new FrmReportes();
+        ventanaReportes.setLocationRelativeTo(this);
+        ventanaReportes.setVisible(true);
+    }//GEN-LAST:event_btnReportesActionPerformed
+
+    private void btnRepuestoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRepuestoActionPerformed
+        // TODO add your handling code here:
+        FrmRepuesto ventanaRepuesto = new FrmRepuesto();
+        ventanaRepuesto.setLocationRelativeTo(this);
+        ventanaRepuesto.setVisible(true);
+    }//GEN-LAST:event_btnRepuestoActionPerformed
+
+    private void btnCitaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCitaActionPerformed
+        // TODO add your handling code here:
+        FrmCita ventanaCita = new FrmCita();
+        ventanaCita.setLocationRelativeTo(this);
+        ventanaCita.setVisible(true);
+    }//GEN-LAST:event_btnCitaActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -213,10 +277,14 @@ public class FrmPrincipal extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCita;
     private javax.swing.JButton btnClientes;
+    private javax.swing.JButton btnReportes;
+    private javax.swing.JButton btnRepuesto;
     private javax.swing.JButton btnSalir;
     private javax.swing.JButton btnServicioP;
     private javax.swing.JButton btnTecnico;
+    private javax.swing.JButton btnVehiculo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;

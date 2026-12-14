@@ -5,7 +5,6 @@
 package proyectoprogra2.gui;
 
 import javax.swing.JOptionPane;
-import proyectoprogra2.MenuPrincipal;
 
 /**
  *
@@ -32,7 +31,7 @@ public class Login extends javax.swing.JFrame {
             return "ADMIN";
         }
         if (user.equals("operador") && clave.equals("op123")) {
-            return "OPERATIVO";
+            return "OPERADOR";
         }
         return null;
     }
@@ -167,13 +166,10 @@ public class Login extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(this, "Bienvenido, " + usuario + " (" + rol + ")");
 
         // Login correcto: abrir el menú y cerrar el login
-        MenuPrincipal menu = new MenuPrincipal(rol);
-        menu.setVisible(true);
-        this.dispose();
-
         FrmPrincipal ventanaPrincipal = new FrmPrincipal();
         ventanaPrincipal.setLocationRelativeTo(this);
         ventanaPrincipal.setVisible(true);
+        this.dispose();
 
     }//GEN-LAST:event_ingresarActionPerformed
 

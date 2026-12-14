@@ -8,7 +8,7 @@ package proyectoprogra2;
  *
  * @author Joshua
  */
-public class Vehiculo {
+public class Vehiculo implements Describible {
 
     private String placa;
     private Cliente cliente;
@@ -163,4 +163,8 @@ public class Vehiculo {
         this.estado = estado;
     }
 
+    @Override
+    public String getResumen() {
+        return "Vehiculo: " + placa + " - " + marca + " " + modelo + " (" + anio + ")";
+    }
 }

@@ -8,24 +8,29 @@ package proyectoprogra2;
  *
  * @author Joshua
  */
-public class Tecnico {
+public class Tecnico extends Persona {
 
     private int idTecnico;
-    private String identificacion;
-    private String nombre;
     private String especialidad;
-    private String telefono;
     private String correo;
     private String estado;
 
     public Tecnico(int idTecnico, String identificacion, String nombre, String especialidad, String telefono, String correo, String estado) {
+        super(identificacion, nombre, telefono);
         this.idTecnico = idTecnico;
-        this.identificacion = identificacion;
-        this.nombre = nombre;
         this.especialidad = especialidad;
-        this.telefono = telefono;
         this.correo = correo;
         this.estado = estado;
+    }
+
+    @Override
+    public String getRol() {
+        return "Tecnico";
+    }
+
+    @Override
+    public String getResumen() {
+        return super.getResumen() + " - " + especialidad;
     }
 
     public int getIdTecnico() {
@@ -36,36 +41,12 @@ public class Tecnico {
         this.idTecnico = idTecnico;
     }
 
-    public String getIdentificacion() {
-        return identificacion;
-    }
-
-    public void setIdentificacion(String identificacion) {
-        this.identificacion = identificacion;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
     public String getEspecialidad() {
         return especialidad;
     }
 
     public void setEspecialidad(String especialidad) {
         this.especialidad = especialidad;
-    }
-
-    public String getTelefono() {
-        return telefono;
-    }
-
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
     }
 
     public String getCorreo() {
@@ -89,10 +70,9 @@ public class Tecnico {
     }
 
     public void mostrarInformacion() {
-        System.out.println("Nombre: " + nombre);
+        System.out.println("Nombre: " + getNombre());
         System.out.println("Especialidad: " + especialidad);
-        System.out.println("Telefono: " + telefono);
+        System.out.println("Telefono: " + getTelefono());
         System.out.println("Estado: " + estado);
-
     }
 }

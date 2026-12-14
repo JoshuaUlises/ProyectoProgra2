@@ -9,175 +9,196 @@ import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
+import java.sql.SQLException;
+import proyectoprogra2.dao.ClienteDAO;
 
 /**
  *
  * @author MiranJ2
  */
-public class FrmClientes extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmClientes.class.getName());
-    private final ArrayList<Cliente> clientes = new ArrayList<>();
-    private int filaseleccionada = -1;
+  
 
-    /**
-     * Creates new form FrmClientes
-     */
-    public FrmClientes() {
-    initComponents();
-    setLocationRelativeTo(null);
-    configurarTabla();
-    cargarTabla();
-    limpiarFormulario();
-}
-    private void configurarTabla() {
-        DefaultTableModel modelo = new DefaultTableModel(
-                new Object[]{"Identificacion", "Nombre", "Telefono"}, 0) {
-            @Override
-            public boolean isCellEditable(int fila, int columna) {
+    public class FrmClientes extends javax.swing.JFrame {
+
+        private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmClientes.class.getName());
+        private final ArrayList<Cliente> clientes = new ArrayList<>();
+        private int filaseleccionada = -1;
+        private final ClienteDAO dao = new ClienteDAO();
+
+        /**
+         * Creates new form FrmClientes
+         */
+        public FrmClientes() {
+            initComponents();
+            setLocationRelativeTo(null);
+            configurarTabla();
+            cargarTabla();
+            limpiarFormulario();
+        }
+
+        private void configurarTabla() {
+            DefaultTableModel modelo = new DefaultTableModel(
+                    new Object[]{"Identificacion", "Nombre", "Telefono"}, 0) {
+                @Override
+                public boolean isCellEditable(int fila, int columna) {
+                    return false;
+                }
+            };
+
+            tblClientes.setModel(modelo);
+            tblClientes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+            tblClientes.setAutoCreateRowSorter(false);
+        }
+
+        private void cargarTabla() {
+            try {
+                clientes.clear();
+                clientes.addAll(dao.listar());
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "Error al cargar los clientes: " + ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+
+            DefaultTableModel modelo = (DefaultTableModel) tblClientes.getModel();
+            modelo.setRowCount(0);
+
+            for (Cliente c : clientes) {
+                modelo.addRow(new Object[]{
+                    c.getIdentificacion(),
+                    c.getNombre(),
+                    c.getTelefono()
+                });
+            }
+
+            filaseleccionada = -1;
+        }
+
+        private void limpiarFormulario() {
+            txtIdentificacion.setText("");
+            txtNombre.setText("");
+            txtTelefono.setText("");
+            tblClientes.clearSelection();
+            filaseleccionada = -1;
+            txtIdentificacion.requestFocus();
+        }
+
+        private boolean validarCampos() {
+
+            String identificacion = txtIdentificacion.getText().trim();
+            String nombre = txtNombre.getText().trim();
+            String telefono = txtTelefono.getText().trim();
+
+            if (identificacion.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Ingrese la identificacion.");
+                txtIdentificacion.requestFocus();
                 return false;
             }
-        };
 
-        tblClientes.setModel(modelo);
-        tblClientes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tblClientes.setAutoCreateRowSorter(false);
-    }
-
-    private void cargarTabla() {
-        DefaultTableModel modelo
-                = (DefaultTableModel) tblClientes.getModel();
-
-        modelo.setRowCount(0);
-
-        for (Cliente c : clientes) {
-            modelo.addRow(new Object[]{
-                c.getIdentificacion(),
-                c.getNombre(),
-                c.getTelefono()
-            });
-        }
-
-        filaseleccionada = -1;
-    }
-
-    private void limpiarFormulario() {
-        txtIdentificacion.setText("");
-        txtNombre.setText("");
-        txtTelefono.setText("");
-        tblClientes.clearSelection();
-        filaseleccionada = -1;
-        txtIdentificacion.requestFocus();
-    }
-
-    private boolean validarCampos() {
-
-        String identificacion = txtIdentificacion.getText().trim();
-        String nombre = txtNombre.getText().trim();
-        String telefono = txtTelefono.getText().trim();
-
-        if (identificacion.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Ingrese la identificacion.");
-            txtIdentificacion.requestFocus();
-            return false;
-        }
-
-        if (!identificacion.matches("\\d{9,12}")) {
-            JOptionPane.showMessageDialog(this,
-                    "La identificacion debe contener entre 9 y 12 numeros.");
-            txtIdentificacion.requestFocus();
-            return false;
-        }
-
-        if (nombre.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Ingrese el nombre del cliente.");
-            txtNombre.requestFocus();
-            return false;
-        }
-
-        if (!nombre.matches("[\\p{L} ]+")) {
-            JOptionPane.showMessageDialog(this,
-                    "El nombre solo debe contener letras.");
-            txtNombre.requestFocus();
-            return false;
-        }
-
-        if (!telefono.matches("\\d{8}")) {
-            JOptionPane.showMessageDialog(this,
-                    "El telefono debe contener 8 numeros.");
-            txtTelefono.requestFocus();
-            return false;
-        }
-
-        return true;
-    }
-
-    private Cliente obtenerDesdeControles() {
-        return new Cliente(
-                txtIdentificacion.getText().trim(),
-                txtNombre.getText().trim(),
-                txtTelefono.getText().trim()
-        );
-    }
-
-    private void guardarCliente() {
-
-        if (!validarCampos()) {
-            return;
-        }
-
-        Cliente nuevo = obtenerDesdeControles();
-
-        for (Cliente c : clientes) {
-            if (c.getIdentificacion().equals(nuevo.getIdentificacion())) {
+            if (!identificacion.matches("\\d{9,12}")) {
                 JOptionPane.showMessageDialog(this,
-                        "Ya existe un cliente con esa identificacion.");
+                        "La identificacion debe contener entre 9 y 12 numeros.");
+                txtIdentificacion.requestFocus();
+                return false;
+            }
+
+            if (nombre.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Ingrese el nombre del cliente.");
+                txtNombre.requestFocus();
+                return false;
+            }
+
+            if (!nombre.matches("[\\p{L} ]+")) {
+                JOptionPane.showMessageDialog(this,
+                        "El nombre solo debe contener letras.");
+                txtNombre.requestFocus();
+                return false;
+            }
+
+            if (!telefono.matches("\\d{8}")) {
+                JOptionPane.showMessageDialog(this,
+                        "El telefono debe contener 8 numeros.");
+                txtTelefono.requestFocus();
+                return false;
+            }
+
+            return true;
+        }
+
+        private Cliente obtenerDesdeControles() {
+            return new Cliente(
+                    txtIdentificacion.getText().trim(),
+                    txtNombre.getText().trim(),
+                    txtTelefono.getText().trim()
+            );
+        }
+
+        private void guardarCliente() {
+
+            if (!validarCampos()) {
                 return;
             }
-        }
 
-        clientes.add(nuevo);
-        cargarTabla();
-        limpiarFormulario();
+            Cliente nuevo = obtenerDesdeControles();
 
-        JOptionPane.showMessageDialog(this, "Cliente guardado.");
-    }
-
-    private void actualizarCliente() {
-
-        if (filaseleccionada < 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Seleccione un cliente de la tabla.");
-            return;
-        }
-
-        if (!validarCampos()) {
-            return;
-        }
-
-        Cliente actual = clientes.get(filaseleccionada);
-        String nuevaId = txtIdentificacion.getText().trim();
-
-        for (Cliente otro : clientes) {
-            if (otro != actual
-                    && otro.getIdentificacion().equals(nuevaId)) {
+            try {
+                if (dao.existe(nuevo.getIdentificacion())) {
+                    JOptionPane.showMessageDialog(this,
+                            "Ya existe un cliente con esa identificacion.");
+                    return;
+                }
+                dao.insertar(nuevo);
+            } catch (SQLException ex) {
                 JOptionPane.showMessageDialog(this,
-                        "La identificacion ya pertenece a otro cliente.");
+                        "Error al guardar: " + ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
+
+            cargarTabla();
+            limpiarFormulario();
+
+            JOptionPane.showMessageDialog(this, "Cliente guardado.");
         }
 
-        actual.setIdentificacion(nuevaId);
-        actual.setNombre(txtNombre.getText().trim());
-        actual.setTelefono(txtTelefono.getText().trim());
+        private void actualizarCliente() {
 
-        cargarTabla();
-        limpiarFormulario();
+            if (filaseleccionada < 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Seleccione un cliente de la tabla.");
+                return;
+            }
 
-        JOptionPane.showMessageDialog(this, "Cliente actualizado.");
-    }
+            if (!validarCampos()) {
+                return;
+            }
+
+            String idOriginal = clientes.get(filaseleccionada).getIdentificacion();
+            Cliente nuevo = obtenerDesdeControles();
+
+            try {
+                if (!nuevo.getIdentificacion().equals(idOriginal)
+                        && dao.existe(nuevo.getIdentificacion())) {
+                    JOptionPane.showMessageDialog(this,
+                            "La identificacion ya pertenece a otro cliente.");
+                    return;
+                }
+                dao.actualizar(idOriginal, nuevo);
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "Error al actualizar: " + ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            cargarTabla();
+            limpiarFormulario();
+
+            JOptionPane.showMessageDialog(this, "Cliente actualizado.");
+        }
+
 
     private void eliminarCliente() {
 
@@ -196,7 +217,20 @@ public class FrmClientes extends javax.swing.JFrame {
             return;
         }
 
-        clientes.remove(filaseleccionada);
+        try {
+            dao.eliminar(clientes.get(filaseleccionada).getIdentificacion());
+        } catch (SQLException ex) {
+            if (ex.getErrorCode() == 547) {
+                JOptionPane.showMessageDialog(this,
+                        "No se puede eliminar: el cliente tiene vehiculos u ordenes asociadas.");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Error al eliminar: " + ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+            return;
+        }
+
         cargarTabla();
         limpiarFormulario();
 
@@ -219,6 +253,7 @@ public class FrmClientes extends javax.swing.JFrame {
         txtNombre.setText(elegido.getNombre());
         txtTelefono.setText(elegido.getTelefono());
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -488,12 +523,12 @@ public class FrmClientes extends javax.swing.JFrame {
         //      if(validarCampos()) return;
         //     Cliente nuevo = obtenerDesdeControles();
         //      for (Cliente c: DatosAplicacion.CLIENTES.obtenerTodos()){
-            //         if(c.getIdentificacion().equals(nuevo.getIdentificacion())){
-                //             JOptionPane.showConfirmDialog(this,"Ya existe un cliente con esa identificacion");
-                //             txtIdentificacion.requestFocus();
-                //             return;
-                //         }
-            //     }
+        //         if(c.getIdentificacion().equals(nuevo.getIdentificacion())){
+        //             JOptionPane.showConfirmDialog(this,"Ya existe un cliente con esa identificacion");
+        //             txtIdentificacion.requestFocus();
+        //             return;
+        //         }
+        //     }
         //     DatosAplicacion.CLIENTES.agregar(nuevo);
         //     cargarTabla();
         //    limpiarFormulario();
@@ -504,25 +539,25 @@ public class FrmClientes extends javax.swing.JFrame {
 
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
         //      if (filaseleccionada < 0 ){
-            //           JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla");
-            //          return;
-            //      }
+        //           JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla");
+        //          return;
+        //      }
         //      if(!validarCampos())return;
         //
         //      Cliente actual = DatosAplicacion.CLIENTES.obtener(filaseleccionada);
 
         //      if (actual == null) {
-            //         cargarTabla();
-            //         limpiarFormulario();
-            //         return;
-            //     }
+        //         cargarTabla();
+        //         limpiarFormulario();
+        //         return;
+        //     }
         //     String nuevoId = txtIdentificacion.getText().trim();
         //     for( Cliente otro : DatosAplicacion.CLIENTES.obtenerTodos()){
-            //        if (otro != actual && otro.getIdentificacion().equals(nuevoId)) {
-                //           JOptionPane.showMessageDialog(this, "La identificacion ya pertenece a otro cliente");
-                //
-                //        }
-            //    }
+        //        if (otro != actual && otro.getIdentificacion().equals(nuevoId)) {
+        //           JOptionPane.showMessageDialog(this, "La identificacion ya pertenece a otro cliente");
+        //
+        //        }
+        //    }
         //    actual.setIdentificacion(nuevoId);
         //     actual.setNombre(txtNombre.getText(). trim());
         //     actual.setTelefono(txtTelefono.getText(). trim());
@@ -534,19 +569,19 @@ public class FrmClientes extends javax.swing.JFrame {
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         //    if (filaseleccionada < 0) {
-            //       JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla");
-            //        return;
-            //    }
+        //       JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla");
+        //        return;
+        //    }
 
         //   Cliente actual = DatosAplicacion.CLIENTES.obtener(filaseleccionada);
         //   for (Mascota mascota : DatosAplicacion.MASCOTAS.obtenerTodos()) {
-            //      if (mascota.getDuenio() == actual) {
-                //           JOptionPane.showMessageDialog(this, "No se puede eliminar: tiene mascotas asociadas.");
-                //           return;
-                //       }
-            //   }
+        //      if (mascota.getDuenio() == actual) {
+        //           JOptionPane.showMessageDialog(this, "No se puede eliminar: tiene mascotas asociadas.");
+        //           return;
+        //       }
+        //   }
         //    int respuesta = JOptionPane.showConfirmDialog(this,"Eliminar el cliente seleccionado?","Confirmacion",
-            //            JOptionPane.YES_NO_OPTION);
+        //            JOptionPane.YES_NO_OPTION);
         //    if (respuesta != JOptionPane.YES_OPTION)return;
         //    DatosAplicacion.CLIENTES.eliminar(filaseleccionada);
         //    cargarTabla();
